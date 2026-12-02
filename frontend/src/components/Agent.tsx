@@ -62,7 +62,7 @@ export function PauseModal({ open, onClose }: { open: boolean; onClose: () => vo
       </>}>
       <p className="text-sm text-stone-600">
         While paused, the agent doesn't prepare content in the evening and doesn't post anything automatically.
-        <b> Generate now</b> and <b>Publish now</b> still work, and you can still review and approve.
+        <b> Create</b> and <b>Publish now</b> still work, and you can still review and approve.
       </p>
       <div className="mt-4 space-y-2">
         {([["open", "Until I resume it"], ["date", "Until a date (resumes by itself)"]] as const).map(([id, label]) => (
@@ -93,7 +93,7 @@ export function PausedBanner() {
       <PauseCircle className="size-5 shrink-0 text-amber-600" />
       <div className="min-w-0 flex-1">
         <div className="font-semibold">The agent is paused{agent.paused_until ? ` until ${fmtDate(agent.paused_until, { weekday: "long", day: "numeric", month: "long" })}` : ""}</div>
-        <div className="text-amber-800/80">Nothing is prepared or posted automatically. Generate now and Publish now still work.</div>
+        <div className="text-amber-800/80">Nothing is prepared or posted automatically. Create and Publish now still work.</div>
       </div>
       <Button variant="dark" className="px-3 py-1.5 text-xs" icon={<PlayCircle className="size-3.5" />} loading={set.isPending}
         onClick={() => set.mutate({ paused: false })}>Resume</Button>

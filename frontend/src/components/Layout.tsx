@@ -39,7 +39,7 @@ export default function Layout() {
             {review > 0 && <span className="ml-auto rounded-full bg-brand-600 px-2 text-xs font-bold text-white">{review}</span>}
           </NavLink>
           <NavLink to="/create" className={link}>
-            <Sparkles className="size-4" /> Create from URL
+            <Sparkles className="size-4" /> Create
           </NavLink>
           <NavLink to="/schedule" className={link}>
             <CalendarDays className="size-4" /> Schedule & calendar

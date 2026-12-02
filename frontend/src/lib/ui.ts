@@ -72,9 +72,9 @@ export function downloadHref(src: string): string {
 export const ORIGIN: Record<string, string> = {
   schedule: "Daily schedule (evening run)",
   catch_up: "Catch-up – the server was asleep at the scheduled time",
-  manual: "You clicked Generate now",
+  manual: "Made by hand",
   regenerate: "You clicked Regenerate",
-  url: "Create from URL",
+  url: "Create page",
 };
 
 /** "Your PC is online" / "last seen 5 min ago" for the video worker. */

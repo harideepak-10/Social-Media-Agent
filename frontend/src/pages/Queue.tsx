@@ -1,14 +1,14 @@
-import { useMemo, useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { CalendarClock, CalendarDays, Check, CheckSquare, Film, ImageIcon, Inbox, RotateCcw, Search, Sparkles, Trash2, Wand2, X } from "lucide-react";
+import { CalendarClock, Check, CheckSquare, Film, ImageIcon, Inbox, RotateCcw, Search, Sparkles, Trash2, Wand2, X } from "lucide-react";
 import { api, type Status } from "../lib/api";
 import { fmtDate, workerText } from "../lib/ui";
 import ItemCard, { type CardAction } from "../components/ItemCard";
 import { PausedBanner } from "../components/Agent";
 import { InstallBanner } from "../components/Install";
-import { Button, Confirm, EmptyState, Modal, useToast } from "../components/ui";
+import { Button, Confirm, EmptyState, useToast } from "../components/ui";
 import { PendingOccasionsBanner } from "../components/Occasions";
 
 const TABS: { id: string; label: string; statuses: Status[] | null; bin?: boolean }[] = [
@@ -29,7 +29,6 @@ export default function Queue() {
   const [kind, setKind] = useState<"" | "video" | "post">("");
   const [q, setQ] = useState("");
   const [search, setSearch] = useState("");
-  const [genOpen, setGenOpen] = useState(false);
 
   useEffect(() => { const t = setTimeout(() => setSearch(q), 300); return () => clearTimeout(t); }, [q]);
 
@@ -96,20 +95,10 @@ export default function Queue() {
     onError: (e: Error) => toast("error", e.message),
   });
 
-  const generate = useMutation({
-    mutationFn: ({ k, notes }: { k?: "video" | "post"; notes?: string }) => api.generate(k, notes ?? ""),
-    onSuccess: () => {
-      toast("ok", "Started – it will appear here in a few seconds");
-      setTimeout(() => qc.invalidateQueries({ queryKey: ["items"] }), 1500);
-    },
-    onError: (e: Error) => toast("error", e.message),
-  });
-
   const count = (t: (typeof TABS)[number]) =>
     t.bin ? meta?.counts.bin ?? 0 : (t.statuses ?? ALL_STATUSES).reduce((n, s) => n + (meta?.counts[s] ?? 0), 0);
 
   const items = data?.items ?? [];
-  const today = useMemo(() => meta?.week[0], [meta]);
 
   return (
     <div className="mx-auto max-w-7xl px-5 py-8 md:px-10">
@@ -119,15 +108,10 @@ export default function Queue() {
           <h1 className="text-2xl font-extrabold tracking-tight md:text-3xl">Content queue</h1>
           <p className="mt-1 text-sm text-stone-500">Review what the agent made. Nothing goes out until you approve it.</p>
         </div>
-        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
-          <Button icon={<Wand2 className="size-4" />} loading={generate.isPending} onClick={() => setGenOpen(true)}>
-            Generate now
-          </Button>
-          <Link to="/create" className="contents sm:block"><Button variant="primary" icon={<Sparkles className="size-4" />} className="w-full"><span className="sm:hidden">From URL</span><span className="hidden sm:inline">Create from URL</span></Button></Link>
+        <div className="w-full sm:w-auto">
+          <Link to="/create" className="block"><Button variant="primary" icon={<Sparkles className="size-4" />} className="w-full">Create a post or video</Button></Link>
         </div>
       </div>
-      <GenerateModal open={genOpen} today={today} busy={generate.isPending} onClose={() => setGenOpen(false)}
-        onGenerate={(k, notes) => generate.mutate({ k, notes }, { onSuccess: () => setGenOpen(false) })} />
 
       {/* week strip */}
       {meta && (
@@ -235,7 +219,7 @@ export default function Queue() {
           <EmptyState icon={<Inbox className="size-6" />}
             title={tab === "review" ? "Nothing waiting for review" : tab === "bin" ? "The bin is empty" : "No content here yet"}
             text={tab === "all" && !search ? "The agent prepares tomorrow's content every evening. Or create something right now." : "Try another filter or search."}
-            action={tab === "all" && !search ? <Button variant="primary" icon={<Wand2 className="size-4" />} onClick={() => setGenOpen(true)}>Generate content</Button> : undefined} />
+            action={tab === "all" && !search ? <Link to="/create"><Button variant="primary" icon={<Wand2 className="size-4" />}>Create content</Button></Link> : undefined} />
         ) : (
           <div className="grid grid-cols-2 items-start gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
             {items.map((item) => (
@@ -276,63 +260,5 @@ export default function Queue() {
         </div>
       )}
     </div>
-  );
-}
-
-const IDEAS = [
-  "Feature the Restaurant POS for busy restaurant owners",
-  "A tip that saves small businesses time",
-  "Announce our free demo – book this week",
-  "Fun, light-hearted post for Friday",
-  "Myth vs fact about AI agents",
-];
-
-function GenerateModal({ open, today, busy, onClose, onGenerate }: {
-  open: boolean; today?: { kind: string }; busy: boolean;
-  onClose: () => void; onGenerate: (kind: "video" | "post" | undefined, notes: string) => void;
-}) {
-  const [kind, setKind] = useState<"scheduled" | "post" | "video">("post");
-  const [notes, setNotes] = useState("");
-  useEffect(() => { if (open) setKind(today && today.kind !== "none" ? "scheduled" : "post"); }, [open, today]);
-  const choices = [
-    ...(today && today.kind !== "none" ? [{ id: "scheduled" as const, icon: <CalendarDays className="size-5" />, title: "Today's plan",
-      sub: today.kind === "video" ? "Video · as scheduled" : "Post · as scheduled" }] : []),
-    { id: "post" as const, icon: <ImageIcon className="size-5" />, title: "A post", sub: "Image + captions · ~1 min" },
-    { id: "video" as const, icon: <Film className="size-5" />, title: "A video", sub: "16:9 + 9:16 · ~5 min" },
-  ];
-  return (
-    <Modal open={open} onClose={onClose} title="Generate now"
-      footer={<>
-        <Button variant="ghost" onClick={onClose}>Cancel</Button>
-        <Button variant="primary" icon={<Wand2 className="size-4" />} loading={busy}
-          onClick={() => onGenerate(kind === "scheduled" ? undefined : kind, notes.trim())}>Generate</Button>
-      </>}>
-      <div className="text-sm font-semibold">What should it make?</div>
-      <div className={clsx("mt-2 grid gap-2", choices.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
-        {choices.map((c) => (
-          <button key={c.id} onClick={() => setKind(c.id)}
-            className={clsx("flex flex-col items-start gap-1 rounded-xl p-3 text-left ring-1 transition",
-              kind === c.id ? "bg-brand-50 ring-2 ring-brand-500" : "bg-white ring-stone-200 hover:bg-stone-50")}>
-            <span className={kind === c.id ? "text-brand-700" : "text-stone-500"}>{c.icon}</span>
-            <span className="text-sm font-semibold leading-tight">{c.title}</span>
-            <span className="text-[11px] leading-tight text-stone-500">{c.sub}</span>
-          </button>
-        ))}
-      </div>
-      <label className="mt-5 block text-sm font-semibold" htmlFor="gen-notes">
-        Your prompt <span className="font-normal text-stone-400">(optional)</span>
-      </label>
-      <textarea id="gen-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} maxLength={1000}
-        placeholder="e.g. A post about our Clinic software for salon owners, friendly tone, mention the free demo"
-        className="mt-2 w-full resize-none rounded-xl bg-stone-50 px-3.5 py-3 text-sm outline-none ring-1 ring-stone-200 placeholder:text-stone-400 focus:bg-white focus:ring-2 focus:ring-ink-900" />
-      <div className="mt-2 flex flex-wrap gap-1.5">
-        {IDEAS.map((t) => (
-          <button key={t} onClick={() => setNotes(t)} className="rounded-full bg-stone-100 px-2.5 py-1 text-xs text-stone-600 hover:bg-stone-200">{t}</button>
-        ))}
-      </div>
-      <p className="mt-3 text-xs text-stone-500">
-        Leave it empty and the agent picks the topic itself (festival, trend or product). Name a product and it features that one.
-      </p>
-    </Modal>
   );
 }

@@ -61,6 +61,11 @@ def create(plan: dict, day: date, item_id: int, kind: str, own: bool = True, opt
 
 def _post(plan: dict, day: date, item_id: int, product: dict | None, own: bool, site_theme: dict | None = None,
           uploads: list[dict] | None = None) -> dict:
+    from . import promptposter
+    if promptposter.wants_prompt_design(plan):
+        # the user wrote a design brief: build exactly that poster (their texts, their scene, their colours)
+        progress.report("Format: designed from your prompt", 12)
+        return promptposter.generate(plan, day, item_id, product, uploads)
     source = plan["source"]
     if source == "festival" or plan.get("festival"):
         # festival greetings use the dedicated designer (photo or illustrated scene + script lettering)

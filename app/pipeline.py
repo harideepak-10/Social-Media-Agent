@@ -370,6 +370,7 @@ def generate_from_url(url: str, kind: str = "video", notes: str = "", day: date 
                     plan = planner.plan_for_url(site, kind, day, notes, knowledge=knowledge, length=length, focus_url=focus)
                 else:
                     plan = planner.plan_from_prompt(kind, day, notes, uploads, length)
+                plan["user_prompt"] = notes or ""  # a written design brief steers the poster word for word
                 progress.report(f"Planned: {plan['topic']}", 8)
                 gen = engine.create(plan, day, item_id, kind, own=own, options={**opts, "uploads": uploads})
                 qa = None if gen.get("outline") else _quality(kind, gen, plan["topic"], item_id)
