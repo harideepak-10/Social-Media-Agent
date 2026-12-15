@@ -53,17 +53,17 @@ showcase_pages: []
 
 # Weekly content plan. Allowed values: video | post | none
 schedule:
-  monday: video
+  monday: post
   tuesday: post
   wednesday: post
-  thursday: video
+  thursday: post
   friday: post
   saturday: post
   sunday: none
 
 timezone: "Asia/Kolkata"
 generate_time: "18:00"     # agent prepares tomorrow's content at this time (sent for approval)
-publish_time: "10:00"      # approved content goes live at this time on its day
+publish_time: "18:05"      # approved content goes live at this time on its day
 
 # Which platforms receive each content type
 platforms:
@@ -75,7 +75,11 @@ platforms:
 #   event     -> your own events in config/events.yaml
 #   trend     -> tie a current market trend to your product
 #   website   -> a feature / service from your website
-post_priority: [festival, event, trend, website]
+post_priority:
+  - festival
+  - event
+  - trend
+  - website
 always_post_on_festivals: true   # festival on a "none" day -> still post wishes
 festival_lookahead_days: 1   # post festival wishes on the day (0) or a day early (1)
 country_holidays: "IN"
@@ -93,12 +97,8 @@ video:
 post:
   self_review: true          # the AI looks at each rendered post and fixes problems (1-2 extra calls)
   # formats / themes to rotate (remove any you don't like). Never the same format within 4 posts.
-  formats: [explainer_steps, ui_showcase, before_after, myth_fact, checklist, chat_demo, relatable_meme,
-            big_statement, question_engage, trend_take, tip_card, object_metaphor, services_overview,
-            festive_greeting, event_announcement]
-  themes: [cream_editorial, midnight_violet, dark_tech, amber_noir, navy_gold, clean_white, mint_fresh, sunset_bold,
-           receipt_red, forest_mint]
-  catalog_version: 2
+  formats: [explainer_steps, ui_showcase, before_after, myth_fact, checklist, chat_demo, relatable_meme, big_statement, question_engage, trend_take, tip_card, festive_greeting, event_announcement]
+  themes: [cream_editorial, midnight_violet, dark_tech, amber_noir, navy_gold, clean_white, mint_fresh, sunset_bold]
 
 creative:
   fallback: true             # if the premium designer fails, publish-ready simple version instead of nothing
